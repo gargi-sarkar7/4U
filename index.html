@@ -3,18 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>4U ❤️</title>
 
     <style>
-        body {
+        html, body {
             margin: 0;
-            background: black;
+            padding: 0;
+            width: 100%;
+            height: 100%;
             overflow: hidden;
-            height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            background: black;
         }
 
         canvas {
@@ -35,57 +33,139 @@ const ctx = canvas.getContext("2d");
 canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
-let t = 0;
+let i = 0;
 
-function drawHeart() {
+// Adjust size for phone/laptop
+const scale = Math.min(canvas.width, canvas.height) / 650;
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+const centerX = canvas.width / 2;
+const centerY = canvas.height / 2 + 20;
 
-    const scale = Math.min(canvas.width, canvas.height) / 40;
+// Draw one little star/asterisk
+function drawStar(x, y) {
 
     ctx.save();
 
-    ctx.translate(canvas.width / 2, canvas.height / 2);
-
-    // Glow
-    ctx.shadowBlur = 25;
-    ctx.shadowColor = "red";
+    ctx.strokeStyle = "#ff3b30";
+    ctx.lineWidth = 1.5;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = "#ff2200";
 
     ctx.beginPath();
 
-    for (let i = 0; i <= Math.PI * 2; i += 0.01) {
+    for (let j = 0; j < 8; j++) {
 
-        let x = 16 * Math.pow(Math.sin(i), 3);
+        let angle = j * Math.PI / 4;
 
-        let y = -(13 * Math.cos(i)
-               - 5 * Math.cos(2*i)
-               - 2 * Math.cos(3*i)
-               - Math.cos(4*i));
+        ctx.moveTo(x, y);
 
-        x *= scale / 16;
-        y *= scale / 16;
-
-        if (i === 0)
-            ctx.moveTo(x, y);
-        else
-            ctx.lineTo(x, y);
+        ctx.lineTo(
+            x + Math.cos(angle) * 7 * scale,
+            y + Math.sin(angle) * 7 * scale
+        );
     }
-
-    ctx.closePath();
-
-    ctx.strokeStyle = "#ff1744";
-    ctx.lineWidth = 3;
 
     ctx.stroke();
 
     ctx.restore();
-
-    t += 0.02;
-
-    requestAnimationFrame(drawHeart);
 }
 
-drawHeart();
+
+// Draw one heart ray
+function drawRay(i) {
+
+    let angle = i * Math.PI * 2 / 120;
+
+    let x = 16 * Math.pow(Math.sin(angle), 3);
+    let y = (
+        13 * Math.cos(angle)
+        - 5 * Math.cos(2 * angle)
+        - 2 * Math.cos(3 * angle)
+        - Math.cos(4 * angle)
+    );
+
+    x *= 15 * scale;
+    y *= -15 * scale;
+
+    let endX = centerX + x;
+    let endY = centerY + y;
+
+    // Main line
+    ctx.save();
+
+    ctx.strokeStyle = "#ff3b30";
+    ctx.lineWidth = 1.3;
+    ctx.shadowBlur = 7;
+    ctx.shadowColor = "#ff2200";
+
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+
+    ctx.restore();
+
+    // Star at the end
+    drawStar(endX, endY);
+}
+
+
+// Animation
+function animate() {
+
+    if (i < 120) {
+
+        
+            drawRay(i);
+            i++;
+            setTimeout(()=>{
+
+        requestAnimationFrame(animate);},75);
+
+    } else {
+
+        // Finished!
+        setTimeout(() => {
+            showMessage();
+        }, 800);
+    }
+}
+
+
+// Message after heart finishes
+function showMessage() {
+
+    ctx.save();
+
+    ctx.textAlign = "center";
+
+    ctx.font = `${18 * scale + 8}px Georgia`;
+
+    ctx.fillStyle = "#ff6b6b";
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = "#ff0000";
+
+    ctx.fillText(
+        "Made just for you ❤️",
+        centerX,
+        centerY + 330 * scale
+    );
+
+    ctx.restore();
+}
+
+
+// Start
+animate();
+
+
+// Resize support
+window.addEventListener("resize", () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    location.reload();
+});
 
 </script>
 
